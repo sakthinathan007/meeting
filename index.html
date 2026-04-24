@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LIDER CONNECT – Video Calls</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body class="home-page">
+  <div class="home-container">
+    <div class="logo">
+      <div class="logo-icon">▶</div>
+      <span>LIDER CONNECT</span>
+    </div>
+
+    <h1>Video calls &amp; meetings<br/>for everyone</h1>
+    <p class="subtitle">Secure, free video calls. No downloads needed.</p>
+
+    <div class="home-actions">
+      <button class="btn-primary" id="newMeetingBtn">
+        + New Meeting
+      </button>
+
+      <div class="divider"><span>or join with a code</span></div>
+
+      <div class="join-form">
+        <input type="text" id="meetingCodeInput" placeholder="Enter meeting code (e.g. AB12CD34)" maxlength="8"/>
+        <button class="btn-secondary" id="joinBtn">Join</button>
+      </div>
+    </div>
+
+    <div id="newMeetingResult" class="meeting-result hidden">
+      <h3>Your meeting is ready!</h3>
+      <div class="result-row">
+        <label>Meeting ID</label>
+        <div class="copy-field">
+          <span id="resultId"></span>
+          <button onclick="copyText('resultId')">Copy</button>
+        </div>
+      </div>
+      <div class="result-row">
+        <label>Password</label>
+        <div class="copy-field">
+          <span id="resultPassword"></span>
+          <button onclick="copyText('resultPassword')">Copy</button>
+        </div>
+      </div>
+      <div class="result-row">
+        <label>Share link</label>
+        <div class="copy-field link">
+          <span id="resultLink"></span>
+          <button onclick="copyText('resultLink')">Copy</button>
+        </div>
+      </div>
+      <button class="btn-primary" id="startMeetingBtn">Start Meeting →</button>
+    </div>
+  </div>
+
+  <script>
+    let createdMeeting = null;
+
+    document.getElementById('newMeetingBtn').onclick = async () => {
+      const btn = document.getElementById('newMeetingBtn');
+      btn.textContent = 'Creating...';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/meetings', { method: 'POST' });
+        const data = await res.json();
+        createdMeeting = data;
+        document.getElementById('resultId').textContent = data.meetingId;
+        document.getElementById('resultPassword').textContent = data.password;
+        document.getElementById('resultLink').textContent = data.link;
+        document.getElementById('newMeetingResult').classList.remove('hidden');
+        btn.textContent = '+ New Meeting';
+        btn.disabled = false;
+      } catch (e) {
+        alert('Failed to create meeting. Is the server running?');
+        btn.textContent = '+ New Meeting';
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById('startMeetingBtn').onclick = () => {
+      if (!createdMeeting) return;
+      sessionStorage.setItem('meetingPassword', createdMeeting.password);
+      sessionStorage.setItem('userName', 'Host');
+      window.location.href = `/room?id=${createdMeeting.meetingId}`;
+    };
+
+    document.getElementById('joinBtn').onclick = () => {
+      const code = document.getElementById('meetingCodeInput').value.trim().toUpperCase();
+      if (!code) return alert('Enter a meeting code');
+      window.location.href = `/join.html?id=${code}`;
+    };
+
+    document.getElementById('meetingCodeInput').onkeydown = (e) => {
+      if (e.key === 'Enter') document.getElementById('joinBtn').click();
+    };
+
+    function copyText(id) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(`#${id}`).nextElementSibling;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 1500);
+      });
+    }
+  </script>
+</body>
+</html>

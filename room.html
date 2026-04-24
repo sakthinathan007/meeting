@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meeting – MeetApp</title>
+  <link rel="stylesheet" href="/css/room.css"/>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo-icon small">▶</div>
+      <span id="meetingIdLabel" class="meeting-id-label"></span>
+    </div>
+    <div class="topbar-right">
+      <span id="participantCount" class="pill">1 participant</span>
+      <span id="callTimer" class="pill">00:00</span>
+    </div>
+  </header>
+
+  <!-- Video grid -->
+  <main class="video-grid" id="videoGrid">
+    <!-- Local video -->
+    <div class="video-tile" id="localTile">
+      <video id="localVideo" autoplay muted playsinline></video>
+      <div class="video-label">You</div>
+      <div class="mic-indicator" id="localMicOff" style="display:none">🔇</div>
+    </div>
+  </main>
+
+  <!-- Chat panel -->
+  <aside class="chat-panel hidden" id="chatPanel">
+    <div class="chat-header">
+      <span>In-call messages</span>
+      <button onclick="toggleChat()" class="close-btn">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Send a message..."/>
+      <button onclick="sendChat()">Send</button>
+    </div>
+  </aside>
+
+  <!-- Control bar -->
+  <footer class="controls">
+    <button class="ctrl-btn" id="muteBtn" onclick="toggleMute()" title="Mute / Unmute">
+      <span>🎤</span><label>Mute</label>
+    </button>
+    <button class="ctrl-btn" id="videoBtn" onclick="toggleVideo()" title="Camera On/Off">
+      <span>📷</span><label>Camera</label>
+    </button>
+    <button class="ctrl-btn danger" onclick="leaveMeeting()" title="Leave">
+      <span>📵</span><label>Leave</label>
+    </button>
+    <button class="ctrl-btn" onclick="toggleChat()" title="Chat">
+      <span>💬</span><label>Chat</label>
+    </button>
+    <button class="ctrl-btn" onclick="shareScreen()" id="shareBtn" title="Share screen">
+      <span>🖥️</span><label>Share</label>
+    </button>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/room.js"></script>
+</body>
+</html>

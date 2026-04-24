@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Join Meeting – MeetApp</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body class="join-page">
+  <div class="join-container">
+    <a href="/" class="logo small">
+      <div class="logo-icon">▶</div>
+      <span>MeetApp</span>
+    </a>
+
+    <h2>Join a meeting</h2>
+
+    <div class="form-group">
+      <label>Your name</label>
+      <input type="text" id="userName" placeholder="Enter your name" maxlength="30"/>
+    </div>
+
+    <div class="form-group">
+      <label>Meeting ID</label>
+      <input type="text" id="meetingId" placeholder="e.g. AB12CD34" maxlength="8"/>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter meeting password"/>
+    </div>
+
+    <div id="errorMsg" class="error-msg hidden"></div>
+
+    <button class="btn-primary full" id="joinBtn">Join Meeting</button>
+  </div>
+
+  <script>
+    // Pre-fill meeting ID from URL ?id=XXXX
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('id')) {
+      document.getElementById('meetingId').value = params.get('id').toUpperCase();
+    }
+
+    document.getElementById('joinBtn').onclick = async () => {
+      const userName = document.getElementById('userName').value.trim() || 'Guest';
+      const meetingId = document.getElementById('meetingId').value.trim().toUpperCase();
+      const password = document.getElementById('password').value.trim();
+
+      if (!meetingId || !password) {
+        showError('Please fill in all fields.');
+        return;
+      }
+
+      const btn = document.getElementById('joinBtn');
+      btn.textContent = 'Checking...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/meetings/${meetingId}`);
+        if (!res.ok) {
+          showError('Meeting not found. Check the meeting ID.');
+          btn.textContent = 'Join Meeting';
+          btn.disabled = false;
+          return;
+        }
+        // Password is validated on socket connection
+        sessionStorage.setItem('meetingPassword', password);
+        sessionStorage.setItem('userName', userName);
+        window.location.href = `/room?id=${meetingId}`;
+      } catch (e) {
+        showError('Server error. Please try again.');
+        btn.textContent = 'Join Meeting';
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById('password').onkeydown = e => {
+      if (e.key === 'Enter') document.getElementById('joinBtn').click();
+    };
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
